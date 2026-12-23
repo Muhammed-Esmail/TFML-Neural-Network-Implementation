@@ -216,7 +216,8 @@ class NeuralNetwork:
                 Z: Pre-activation cache.
                     Z[i] has shape (n_i, m).
         '''
-
+        X = np.atleast_2d(X)
+            
         H = [X.T] # H[0]: (n_features, m)
         Z = [None]
 
@@ -360,6 +361,11 @@ class NeuralNetwork:
             y_hat, _, _ = self.forward(X)
             
             return np.argmax(y_hat, axis=1)
+    def _accuracy(self, X, Y):
+        y_hat = self.predict(X)
+        y = np.argmax(Y, axis=1)
+        acc = np.mean(y_hat == y)
+        return acc
 
 
 # Data loading, cleaning and preprocessing
@@ -449,13 +455,14 @@ def main():
 
     # --- final evaluation on the held-out test set ---
     test_acc = nn._accuracy(X_test, Y_test)
-    print(f"\nTest accuracy = {test_acc:.4f}")
+    print(f"\nTest accuracy = {test_acc * 100:.4f}%")
 
     # --- predict a single test sample ---
     sample_idx = 10
     sample = X_test[sample_idx]
     print(f"\nTrue label of test sample {sample_idx}: {np.argmax(Y_test[sample_idx])}")
-    nn.predict(sample)
+    pred = nn.predict(sample)
+    print(f"\nPredicted label of test sample {sample_idx}: {pred[0]}")
 
     plt.imshow(sample.reshape(28, 28), cmap="gray")
     plt.title(f"Test sample {sample_idx}")
