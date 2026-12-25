@@ -600,6 +600,10 @@ def main():
         batch_size=32,
     )
 
+    builtin_test_loss, builtin_test_acc = builtin_nn.evaluate(X_test_features, Y_test, verbose=0)
+    print(f"Built-in Keras Test Loss = {builtin_test_loss:.4f}")
+    print(f"Built-in Keras Test Accuracy = {builtin_test_acc * 100:.4f}%")
+
     # --- final evaluation on the held-out test set ---
     test_acc = nn._accuracy(X_test_features, Y_test)
     print(f"\nTest accuracy = {test_acc * 100:.4f}%")
