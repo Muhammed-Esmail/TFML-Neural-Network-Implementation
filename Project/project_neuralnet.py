@@ -20,6 +20,8 @@ import matplotlib.pyplot as plt
 import tensorflow as tf
 from sklearn.datasets import fetch_openml
 from sklearn.model_selection import train_test_split
+import sklearn as skl
+from sklearn.metrics import ConfusionMatrixDisplay
 
 
 # Activation functions
@@ -445,7 +447,7 @@ def plot_results(train_losses, val_losses, train_accuracies, val_accuracies, mod
         axes[0].plot(epochs, train_losses, label="Training Loss")
         if val_losses:
             axes[0].plot(epochs, val_losses, label="Validation Loss")
-        axes[0].set_title("{model_name} Loss")
+        axes[0].set_title(f"{model_name} Loss")
         axes[0].set_xlabel("Epoch")
         axes[0].set_ylabel("Loss")
         axes[0].legend()
@@ -453,7 +455,7 @@ def plot_results(train_losses, val_losses, train_accuracies, val_accuracies, mod
         axes[1].plot(epochs, train_accuracies, label="Training Accuracy")
         if val_accuracies:
             axes[1].plot(epochs, val_accuracies, label="Validation Accuracy")
-        axes[1].set_title("{model_name} Accuracy")
+        axes[1].set_title(f"{model_name} Accuracy")
         axes[1].set_xlabel("Epoch")
         axes[1].set_ylabel("Accuracy")
         axes[1].legend()
@@ -545,7 +547,17 @@ def ask_architecture(n_inputs, n_outputs):
 
     return [n_inputs] + sizes + [n_outputs], activation
 
-
+def metrics_classification(y_hat, y, model_name="model"):
+    print(f"{model_name} classification Report:\n")
+    met = skl.metrics.classification_report(y_hat, y, digits=4, zero_division=0)
+    print(met)
+    
+def metrics_confusion(y_hat, y, model_name="model"):
+    ConfusionMatrixDisplay.from_predictions(
+        y, y_hat, display_labels=list(range(10)), cmap=plt.cm.Blues
+    )
+    plt.title(f"{model_name}")
+    plt.show()
 # ============================================================================
 # Main
 # ============================================================================
@@ -622,7 +634,20 @@ def main():
     plt.imshow(sample.reshape(28, 28), cmap="gray")
     plt.title(f"Test sample {sample_idx}")
     plt.show()
-
+    
+    #--- metrics ---
+    correct_labels = np.argmax(Y_test, axis=1)
+    pred = nn.predict(X_test_features)
+    print("=" * 58)
+    metrics_classification(pred, correct_labels, model_name="From-Scratch NN")
+    metrics_confusion(pred, correct_labels, model_name="From-Scratch NN")
+    print("=" * 58)
+    
+    pred_keras = np.argmax(builtin_nn.predict(X_test_features), axis=1)
+    print("=" * 58)
+    metrics_classification(pred_keras, correct_labels, model_name="Built-in Keras NN")
+    metrics_confusion(pred_keras, correct_labels, model_name="Built-in Keras NN")
+    print("=" * 58)
 
 if __name__ == "__main__":
     main()
