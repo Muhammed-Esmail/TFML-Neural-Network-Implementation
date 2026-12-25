@@ -397,33 +397,6 @@ class NeuralNetwork:
 
         return loss, accuracy
 
-    def plot_training_results(self):
-        '''
-            Uses the training and validation loss/accuracy values generated
-            during model training and plots them in a single figure.
-        '''
-        epochs = range(1, len(self.train_losses) + 1)
-        fig, axes = plt.subplots(1, 2, figsize=(16, 8))
-
-        axes[0].plot(epochs, self.train_losses, label="Training Loss")
-        if self.val_losses:
-            axes[0].plot(epochs, self.val_losses, label="Validation Loss")
-        axes[0].set_title("Model Loss")
-        axes[0].set_xlabel("Epoch")
-        axes[0].set_ylabel("Loss")
-        axes[0].legend()
-
-        axes[1].plot(epochs, self.train_accuracies, label="Training Accuracy")
-        if self.val_accuracies:
-            axes[1].plot(epochs, self.val_accuracies, label="Validation Accuracy")
-        axes[1].set_title("Model Accuracy")
-        axes[1].set_xlabel("Epoch")
-        axes[1].set_ylabel("Accuracy")
-        axes[1].legend()
-
-        plt.tight_layout()
-        plt.show()
-
 
 # Data loading, cleaning and preprocessing
 
@@ -461,6 +434,32 @@ def inspect_data(features, labels):
     num_duplicates = len(combined) - len(np.unique(combined, axis=0))
     print(f"Number of duplicated samples = {num_duplicates}")
 
+def plot_results(train_losses, val_losses, train_accuracies, val_accuracies, model_name="Model"):
+        '''
+            Uses the training and validation loss/accuracy values generated
+            during model training and plots them in a single figure.
+        '''
+        epochs = range(1, len(train_losses) + 1)
+        fig, axes = plt.subplots(1, 2, figsize=(16, 8))
+
+        axes[0].plot(epochs, train_losses, label="Training Loss")
+        if val_losses:
+            axes[0].plot(epochs, val_losses, label="Validation Loss")
+        axes[0].set_title("{model_name} Loss")
+        axes[0].set_xlabel("Epoch")
+        axes[0].set_ylabel("Loss")
+        axes[0].legend()
+
+        axes[1].plot(epochs, train_accuracies, label="Training Accuracy")
+        if val_accuracies:
+            axes[1].plot(epochs, val_accuracies, label="Validation Accuracy")
+        axes[1].set_title("{model_name} Accuracy")
+        axes[1].set_xlabel("Epoch")
+        axes[1].set_ylabel("Accuracy")
+        axes[1].legend()
+
+        plt.tight_layout()
+        plt.show()
 
 def clean_and_preprocess(features, labels):
     X = features.astype(np.float32) / 255.0
@@ -617,7 +616,8 @@ def main():
     print(f"\nPredicted label of test sample {sample_idx}: {pred[0]}")
 
     # --- plots ---
-    nn.plot_training_results()
+    plot_results(nn.train_losses, nn.val_losses, nn.train_accuracies, nn.val_accuracies, model_name="From-Scratch NN")
+    plot_results(history.history["loss"], history.history["val_loss"], history.history["accuracy"], history.history["val_accuracy"], model_name="Built-in Keras NN")
 
     plt.imshow(sample.reshape(28, 28), cmap="gray")
     plt.title(f"Test sample {sample_idx}")
